@@ -112,7 +112,7 @@ impl Socket {
         }
     }
 
-    #[cfg(not(any(target_os = "vxworks", target_os = "wasi")))]
+    #[cfg(not(any(target_os = "vxworks", target_os = "wasi", target_os = "web")))]
     pub fn new_pair(fam: c_int, ty: c_int) -> io::Result<(Socket, Socket)> {
         unsafe {
             let mut fds = [0, 0];
@@ -270,7 +270,7 @@ impl Socket {
         self.0.duplicate().map(Socket)
     }
 
-    #[cfg(not(target_os = "wasi"))]
+    #[cfg(not(any(target_os = "wasi", target_os = "web")))]
     pub fn send_with_flags(&self, buf: &[u8], flags: c_int) -> io::Result<usize> {
         let len = cmp::min(buf.len(), super::MAX_SEND_LEN) as wrlen_t;
         let ret = cvt(unsafe {
@@ -357,13 +357,41 @@ impl Socket {
         self.recv_from_with_flags(buf, MSG_PEEK)
     }
 
-    #[cfg(not(target_os = "wasi"))]
+    #[cfg(not(any(target_os = "wasi", target_os = "web")))]
     pub fn write(&self, buf: &[u8]) -> io::Result<usize> {
         self.0.write(buf)
     }
 
     pub fn write_vectored(&self, bufs: &[IoSlice<'_>]) -> io::Result<usize> {
-        self.0.write_vectored(bufs)
+        cfg_select! {
+            all(
+                any(
+                    target_os = "linux",
+                    target_os = "android",
+                    target_os = "hurd",
+                    target_os = "dragonfly",
+                    target_os = "freebsd",
+                    target_os = "openbsd",
+                    target_os = "netbsd",
+                    target_os = "solaris",
+                    target_os = "illumos",
+                    target_os = "haiku",
+                    target_os = "nto",
+                    target_os = "qnx",
+                    target_os = "cygwin",
+                ),
+                // FIXME(https://github.com/rust-lang/miri/issues/5762): sendmsg does not work in Miri
+                not(miri),
+            ) => {
+                let mut msg: libc::msghdr = unsafe { mem::zeroed() };
+                msg.msg_iov = bufs.as_ptr() as *mut libc::iovec;
+                msg.msg_iovlen = cmp::min(bufs.len(), crate::sys::fd::max_iov()) as _;
+                let ret =
+                    cvt(unsafe { libc::sendmsg(self.as_raw_fd(), &msg, libc::MSG_NOSIGNAL) })?;
+                Ok(ret as usize)
+            }
+            _ => self.0.write_vectored(bufs),
+        }
     }
 
     #[inline]
@@ -373,7 +401,7 @@ impl Socket {
 
     #[cfg(any(target_os = "android", target_os = "linux", target_os = "cygwin"))]
     pub fn send_msg(&self, msg: &mut libc::msghdr) -> io::Result<usize> {
-        let n = cvt(unsafe { libc::sendmsg(self.as_raw_fd(), msg, 0) })?;
+        let n = cvt(unsafe { libc::sendmsg(self.as_raw_fd(), msg, libc::MSG_NOSIGNAL) })?;
         Ok(n as usize)
     }
 

@@ -10,7 +10,7 @@ use std::ops::ControlFlow;
 
 use rustc_abi::{FIRST_VARIANT, FieldIdx};
 use rustc_ast as ast;
-use rustc_ast::util::parser::ExprPrecedence;
+use rustc_ast::parser::ExprPrecedence;
 use rustc_attr_ir::find_attr;
 use rustc_attr_ir::lang_items::LangItem;
 use rustc_data_structures::fx::FxHashMap;
@@ -2060,7 +2060,7 @@ impl<'a, 'tcx> FnCtxt<'a, 'tcx> {
                 let ocx = ObligationCtxt::new(self);
                 ocx.sup(&self.misc(path_span), self.param_env, expected, adt_ty)?;
                 if !ocx.try_evaluate_obligations().no_errors() {
-                    return Err(TypeError::Mismatch);
+                    return Err(TypeError::Misc);
                 }
                 Ok(self.deeply_resolve_ignoring_regions(adt_ty))
             })

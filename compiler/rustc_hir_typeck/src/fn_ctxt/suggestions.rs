@@ -4,7 +4,7 @@ use core::iter;
 
 use hir::def_id::LocalDefId;
 use itertools::Itertools;
-use rustc_ast::util::parser::ExprPrecedence;
+use rustc_ast::parser::ExprPrecedence;
 use rustc_attr_ir::lang_items::LangItem;
 use rustc_data_structures::packed::Pu128;
 use rustc_errors::{Applicability, Diag, MultiSpan, listify, msg};
@@ -37,8 +37,7 @@ use tracing::{debug, instrument};
 use super::FnCtxt;
 use crate::diagnostics::{self, ExprParenthesesNeeded, SuggestBoxingForReturnImplTrait};
 use crate::fn_ctxt::rustc_span::BytePos;
-use crate::method::probe;
-use crate::method::probe::{IsSuggestion, Mode, ProbeScope};
+use crate::method::probe::{self, IsSuggestion, Mode, ProbeScope};
 
 impl<'a, 'tcx> FnCtxt<'a, 'tcx> {
     pub(crate) fn fn_sig(&self) -> Option<ty::FnSig<'tcx>> {

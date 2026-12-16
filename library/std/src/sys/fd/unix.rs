@@ -61,7 +61,7 @@ const READ_LIMIT: usize = cfg_select! {
     target_vendor = "apple",
     target_os = "cygwin",
 ))]
-const fn max_iov() -> usize {
+pub(crate) const fn max_iov() -> usize {
     libc::IOV_MAX as usize
 }
 
@@ -72,7 +72,7 @@ const fn max_iov() -> usize {
     target_os = "nto",
     target_os = "qnx",
 ))]
-const fn max_iov() -> usize {
+pub(crate) const fn max_iov() -> usize {
     libc::UIO_MAXIOV as usize
 }
 
@@ -93,7 +93,7 @@ const fn max_iov() -> usize {
     target_vendor = "apple",
     target_os = "cygwin",
 )))]
-const fn max_iov() -> usize {
+pub(crate) const fn max_iov() -> usize {
     16 // The minimum value required by POSIX.
 }
 
@@ -149,6 +149,7 @@ impl FileDesc {
             target_os = "vita",
             target_os = "nuttx",
             target_os = "wasi",
+            target_os = "web",
         )))
     }
 
@@ -399,6 +400,7 @@ impl FileDesc {
             target_os = "vita",
             target_os = "nuttx",
             target_os = "wasi",
+            target_os = "web",
         )))
     }
 
@@ -570,6 +572,7 @@ impl FileDesc {
         target_os = "nto",
         target_os = "qnx",
         target_os = "wasi",
+        target_os = "web",
     )))]
     pub fn set_cloexec(&self) -> io::Result<()> {
         unsafe {
@@ -595,6 +598,7 @@ impl FileDesc {
         target_os = "nto",
         target_os = "qnx",
         target_os = "wasi",
+        target_os = "web",
     ))]
     pub fn set_cloexec(&self) -> io::Result<()> {
         unsafe {
