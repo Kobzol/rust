@@ -1448,13 +1448,6 @@ pub(crate) struct UnknownLintFromCommandLine {
     pub requested_level: RequestedLevel,
 }
 
-#[derive(Diagnostic)]
-#[diag("{$level}({$lint_name}) is ignored unless specified at crate level")]
-pub(crate) struct IgnoredUnlessCrateSpecified<'a> {
-    pub level: &'a str,
-    pub lint_name: LintName,
-}
-
 // dangling.rs
 #[derive(Diagnostic)]
 #[diag("this creates a dangling pointer because temporary `{$ty}` is dropped at end of statement")]
@@ -1693,12 +1686,7 @@ impl Subdiagnostic for NonSnakeCaseDiagSub {
             NonSnakeCaseDiagSub::SuggestionAndNote { sc, span } => {
                 diag.arg("sc", sc);
                 diag.note(msg!("`{$sc}` cannot be used as a raw identifier"));
-                diag.span_suggestion(
-                    span,
-                    msg!("rename the identifier"),
-                    "",
-                    Applicability::MaybeIncorrect,
-                );
+                diag.span_label(span, "rename the identifier");
             }
         }
     }
