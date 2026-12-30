@@ -1,0 +1,25 @@
+name: rustc-push
+
+on:
+  workflow_dispatch:
+  push:
+
+permissions: {}
+
+jobs:
+  pull:
+    permissions:
+      contents: write # Required by `josh-sync/rustc-push` to push to a branch
+      pull-requests: write # Required by `josh-sync/rustc-push` to open a PR
+      id-token: write # Required for GitHub App OIDC authentication
+    # zizmor: ignore[unpinned-uses] We explicitly want to track the main branch.
+    uses: kobzol/josh-sync/.github/workflows/rustc-push.yml@workflow-push
+    with:
+      github-app-client-id: Iv1.57a823f208cdb015
+      zulip-stream-id: 196385
+      zulip-bot-email:  "rustc-dev-guide-gha-notif-bot@rust-lang.zulipchat.com"
+      branch-name: rustc-push
+      pr-title: 'Push of subtree'
+      repository: 'rust-lang/rustc-dev-guide'
+    secrets:
+      zulip-api-token: ${{ secrets.ZULIP_API_TOKEN }}
